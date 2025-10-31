@@ -1,34 +1,55 @@
 "use client";
 
-import { useReducer } from "react";
-import FormExample from "./components/form";
+import { useEffect, useState } from "react";
+
+type responseType = {
+  message: string;
+  method: string;
+};
 
 export default function Home() {
-  const reducer = (value: { firstValue: number }, action: { type: string }) => {
-    switch (action.type) {
-      case "increment":
-        return { firstValue: value.firstValue + 1 };
-      case "decrement":
-        return { firstValue: value.firstValue - 1 };
-      case "reset":
-        return { firstValue: 0 };
-      default:
-        return value;
+  const [getFetchedData, setGetFetchedData] = useState<responseType | null>(
+    null
+  );
+  const [postFetchedData, setPostGetFetchedData] =
+    useState<responseType | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch("/api/contact");
+        if (!res.ok) throw new Error("Network response error.");
+        const data = await res.json();
+        setGetFetchedData(data);
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const handlePost = async () => {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "jim", message: "Hiii" }),
+      });
+      if (!res.ok) throw new Error("Network response error");
+      const data = await res.json();
+      setPostGetFetchedData(data);
+    } catch (err) {
+      console.log(err);
     }
   };
 
-  const [value, setter] = useReducer(reducer, { firstValue: 0 });
   return (
     <div>
-      <p>カウント: {value.firstValue}</p>
-      <button onClick={() => setter({ type: "increment" })}>+1する</button>
-      <br />
-      <button onClick={() => setter({ type: "decrement" })}>-1する</button>
-      <br />
-      <button onClick={() => setter({ type: "reset" })}>リセット</button>
-      <br />
-      <br />
-      <FormExample />
+      {getFetchedData?.message}
+      <div>
+        <button onClick={handlePost}>post</button>
+        <div>{postFetchedData?.message}</div>
+      </div>
     </div>
   );
 }
