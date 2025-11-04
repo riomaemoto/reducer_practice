@@ -19,9 +19,9 @@ export default function handler(
       method: req.method,
     });
   } else if (req.method === "POST") {
-    const { name, message } = req.body;
+    const { name, email } = req.body;
     res.status(200).json({
-      message: `received ${name} ${message}`,
+      message: `received ${name} ${email}`,
       method: req.method,
     });
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FormExample from "./components/form";
 
 type responseType = {
   message: string;
@@ -28,12 +29,12 @@ export default function Home() {
     fetchData();
   }, []);
 
-  const handlePost = async () => {
+  const handlePost = async (name?: string, email?: string) => {
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "jim", message: "Hiii" }),
+        body: JSON.stringify({ name: name ?? "", email: email ?? "" }),
       });
       if (!res.ok) throw new Error("Network response error");
       const data = await res.json();
@@ -47,8 +48,13 @@ export default function Home() {
     <div>
       {getFetchedData?.message}
       <div>
-        <button onClick={handlePost}>post</button>
+        <button className="p-1 border mb-2" onClick={() => handlePost()}>
+          post
+        </button>
         <div>{postFetchedData?.message}</div>
+      </div>
+      <div>
+        <FormExample onPost={handlePost} />
       </div>
     </div>
   );
